@@ -173,7 +173,6 @@ def test_did_video_is_normalized_before_delivery():
 
     with patch.object(api.gemini_client.models, "generate_content", return_value=mock_gemini_resp), \
          patch("api.generate_tts", new_callable=AsyncMock), \
-        patch("api.os.replace"), \
          patch("api.apply_ai_disclosure_watermark", new_callable=AsyncMock), \
          patch("api.create_avatar_video", return_value="https://example.test/avatar.mp4") as mock_avatar, \
          patch("os.replace") as replace_file, \
@@ -188,7 +187,7 @@ def test_did_video_is_normalized_before_delivery():
 
     mock_avatar.assert_awaited_once()
     mock_response.iter_content.assert_called_once_with(chunk_size=64 * 1024)
-    replace_file.assert_called_once()
+    assert replace_file.call_count == 2
     mock_exec.assert_called_once()
     args = mock_exec.call_args.args
     assert args[0] == "ffmpeg"
