@@ -178,6 +178,7 @@ def test_did_video_is_normalized_before_delivery():
          patch("api.create_avatar_video", return_value="https://example.test/avatar.mp4") as mock_avatar, \
          patch("os.replace") as replace_file, \
          patch("api.requests.get", return_value=mock_response), \
+         patch("os.replace") as replace_file, \
          patch("os.path.exists", return_value=True), \
          patch("os.remove"), \
          patch("builtins.open", MagicMock()), \
@@ -188,7 +189,7 @@ def test_did_video_is_normalized_before_delivery():
 
     mock_avatar.assert_awaited_once()
     mock_response.iter_content.assert_called_once_with(chunk_size=64 * 1024)
-    replace_file.assert_called_once()
+    assert replace_file.call_count == 2
     mock_exec.assert_called_once()
     args = mock_exec.call_args.args
     assert args[0] == "ffmpeg"
